@@ -13,8 +13,8 @@
     "@fontsource-variable/league-spartan": "^5.0.3",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.3",
-    "image-size": "^2.4.0",
     "photoswipe": "^5.4.4",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5"
   },
   "packageManager": "pnpm@12.30.1"

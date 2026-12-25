@@ -1,22 +1,15 @@
 ---
 import Layout from '../layouts/Layout.astro'
 import Image from '../components/Image.astro'
-import { readdir } from 'node:fs/promises'
-import { imageSizeFromFile } from 'image-size/fromFile'
+import type { ImageMetadata } from 'astro'
 
-const dir = 'public/images'
-const files = (await readdir(dir)).filter(f => /\.(jpe?g|png|webp|avif)$/i.test(f)).sort()
-const imgs = await Promise.all(
-	files.map(async f => {
-		const { width, height, orientation = 1 } = await imageSizeFromFile(`${dir}/${f}`)
-		const rotated = orientation >= 5
-		return {
-			src: `/images/${f}`,
-			width: rotated ? height : width,
-			height: rotated ? width : height,
-		}
-	})
+const modules = import.meta.glob<{ default: ImageMetadata }>(
+	'../assets/photos/*.{jpg,jpeg,JPG,JPEG,png,webp,avif}',
+	{ eager: true }
 )
+const imgs = Object.keys(modules)
+	.sort()
+	.map(k => modules[k].default)
 const sizeArray = 3
 const newArray = []
 for (let i = 0; i < imgs.length; i += sizeArray) {
@@ -41,7 +34,7 @@ for (let i = 0; i < imgs.length; i += sizeArray) {
 								index % 2 === 0 ? 'par' : 'inpar'
 							} `}>
 							{subArray.map((img, index) => (
-								<Image animationDelay={index + 1} {...img} />
+								<Image animationDelay={index + 1} src={img} />
 							))}
 						</div>
 					)
