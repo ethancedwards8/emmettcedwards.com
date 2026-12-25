@@ -1,22 +1,34 @@
 ---
 import Layout from '../layouts/Layout.astro'
 import Image from '../components/Image.astro'
+import { readdir } from 'node:fs/promises'
+import { imageSizeFromFile } from 'image-size/fromFile'
 
-const images = await Astro.glob('../../public/images/*')
-const imgRoutes = images.map(image => image.default.split('/public/').at(-1))
+const dir = 'public/images'
+const files = (await readdir(dir)).filter(f => /\.(jpe?g|png|webp|avif)$/i.test(f)).sort()
+const imgs = await Promise.all(
+	files.map(async f => {
+		const { width, height, orientation = 1 } = await imageSizeFromFile(`${dir}/${f}`)
+		const rotated = orientation >= 5
+		return {
+			src: `/images/${f}`,
+			width: rotated ? height : width,
+			height: rotated ? width : height,
+		}
+	})
+)
 const sizeArray = 3
 const newArray = []
-for (let i = 0; i < imgRoutes.length; i += sizeArray) {
-	newArray.push(imgRoutes.slice(i, i + sizeArray))
+for (let i = 0; i < imgs.length; i += sizeArray) {
+	newArray.push(imgs.slice(i, i + sizeArray))
 }
 ---
 
-<Layout title="Welcome to Astro.">
+<Layout title="Emmett Edwards">
 	<main class="grid [&>*]:p-5 [&>*]:md:p-[100px]">
 		<header>
 			<p class="title antialiased text-[32px] md:text-[50px] leading-[1.3]">
-				Noel is a photographer & filmmmaker
-				<span class="md:block"> based in Amsterdam, The Netherlands.</span>
+                Emmett is a photographer from the Appalachian Mountains of Virginia.
 			</p>
 		</header>
 
@@ -28,8 +40,8 @@ for (let i = 0; i < imgRoutes.length; i += sizeArray) {
 							class={`grid md:grid-cols-7 gap-2 ${
 								index % 2 === 0 ? 'par' : 'inpar'
 							} `}>
-							{subArray.map((imgRoute, index) => (
-								<Image animationDelay={index + 1} src={`${imgRoute}`} />
+							{subArray.map((img, index) => (
+								<Image animationDelay={index + 1} {...img} />
 							))}
 						</div>
 					)
@@ -40,6 +52,15 @@ for (let i = 0; i < imgRoutes.length; i += sizeArray) {
 </Layout>
 
 <script>
+	import PhotoSwipeLightbox from 'photoswipe/lightbox'
+	import 'photoswipe/style.css'
+
+	new PhotoSwipeLightbox({
+		gallery: '.grid-images',
+		children: 'a',
+		pswpModule: () => import('photoswipe'),
+	}).init()
+
 	const listImg = document.querySelectorAll('img')
 
 	const callback = (entries: IntersectionObserverEntry[]) => {
